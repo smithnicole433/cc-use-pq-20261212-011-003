@@ -35,9 +35,9 @@ const query = {
 test("按天起止且两端金额均计入", () => {
   const cal = new Calendar([fixture()]);
   assert.equal(cal.version, 1);
-  assert.equal(cal.active().length, 125);
-  assert.equal(cal.list(query).length, 124);
-  assert.equal(cal.list({ ...query, date: "2027-03-20" }).length, 123);
+  assert.equal(cal.active().length, 127);
+  assert.equal(cal.list(query).length, 126);
+  assert.equal(cal.list({ ...query, date: "2027-03-20" }).length, 125);
   assert.equal(cal.select(query).id, "A2");
   assert.equal(
     cal.select({ ...query, date: "2027-03-20", start: "2027-03-20" }).id,

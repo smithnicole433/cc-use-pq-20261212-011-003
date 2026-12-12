@@ -4,6 +4,7 @@ const loaders = {
   calculator: () => import("./calculator.js"),
   review: () => import("./review.js"),
   manage: () => import("./manage.js"),
+  withdraw: () => import("./withdraw.js"),
 };
 const query = new URLSearchParams(location.search);
 if (["counter", "wall", "mobile"].includes(query.get("screen")))

@@ -38,12 +38,12 @@ test("按编号、名称和产品查询不会改变结果次序", () => {
   const app = new Branch(memory());
   const first = app.browse(target);
   assert.equal(first.items.length, 10);
-  assert.equal(first.count, 124);
+  assert.equal(first.count, 126);
   const second = app.browse({ ...target, offset: 10, limit: 2 });
   assert.equal(second.items.length, 2);
-  assert.equal(second.count, 124);
+  assert.equal(second.count, 126);
   assert.equal(second.offset, 10);
-  assert.equal(second.items[0].id, "N007");
+  assert.equal(second.items[0].id, "N005");
   const page = app.browse({ ...target, limit: 12 });
   assert.deepEqual(page.items, [...first.items, ...second.items]);
   assert.equal(app.browse({ ...target, term: " 小额 " }).count, 2);

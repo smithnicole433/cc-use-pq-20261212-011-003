@@ -11,6 +11,7 @@
     "test": "node --test",
     "build": "node publish-assets.js",
     "start": "node branch.js",
-    "profile": "node compare-screens.js"
+    "profile": "node compare-screens.js",
+    "profile:withdraw": "node profile-withdraw.js"
   }
 }

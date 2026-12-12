@@ -1,6 +1,7 @@
 import { Calendar } from "../bulletin/calendar.js";
 import { card, verify, matrix } from "../bulletin/signage.js";
 import { Receipts, quote } from "./receipts.js";
+import { Certificates } from "./certificates.js";
 import { fixture } from "../bulletin/samples.js";
 import { expect, size } from "../pricing/decimal.js";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
@@ -26,18 +27,22 @@ export function directory(path) {
 export class Branch {
   constructor(storage) {
     this.storage = storage;
-    let initial = storage.load() ?? { notices: [fixture()], receipts: [] };
+    let initial = storage.load() ?? { notices: [fixture()], receipts: [], certs: [] };
     this.attach(initial);
   }
   attach(state) {
     expect(
-      Array.isArray(state.notices) && Array.isArray(state.receipts),
+      Array.isArray(state.notices) &&
+        Array.isArray(state.receipts) &&
+        Array.isArray(state.certs ?? []),
       "存档不完整",
     );
     const cal = new Calendar(state.notices);
     const journal = new Receipts(cal, state.receipts);
+    const vault = new Certificates(cal, state.certs ?? []);
     this.cal = cal;
     this.journal = journal;
+    this.vault = vault;
   }
   get version() {
     return this.cal.version;
@@ -87,6 +92,12 @@ export class Branch {
         return this.journal.compare(input.id, input.other);
       case "events":
         return this.cal.all().filter((r) => r.product === input.product);
+      case "certs":
+        return this.vault.list();
+      case "cert":
+        return this.vault.view(input.id);
+      case "plan":
+        return this.vault.plan(input);
       default:
         throw Error("不支持的查询");
     }
@@ -94,14 +105,24 @@ export class Branch {
   execute(input) {
     const cal = new Calendar(this.cal.history);
     const journal = new Receipts(cal, [...this.journal.notes.values()]);
+    const vault = new Certificates(cal, this.vault.events());
     let result;
     if (input.action === "keep") result = journal.keep(input);
     else if (input.action === "edit") result = cal.post(input.entry);
+    else if (input.action === "openCert") result = vault.open(input);
+    else if (input.action === "reserve") result = vault.reserve(input);
+    else if (input.action === "pay") result = vault.pay(input);
+    else if (input.action === "void") result = vault.void(input);
     else throw Error("不支持的办理");
-    const state = { notices: cal.history, receipts: [...journal.notes.values()] };
+    const state = {
+      notices: cal.history,
+      receipts: [...journal.notes.values()],
+      certs: vault.events(),
+    };
     this.storage.store(structuredClone(state));
     this.cal = cal;
     this.journal = journal;
+    this.vault = vault;
     return result;
   }
 }

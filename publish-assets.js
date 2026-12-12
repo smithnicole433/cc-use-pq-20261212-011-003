@@ -10,6 +10,7 @@ const files = [
   "history.js",
   "review.js",
   "manage.js",
+  "withdraw.js",
 ];
 mkdirSync("dist", { recursive: true });
 const manifest = {};
